@@ -1,0 +1,25 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/command-set-extension-manifest.schema.json",
+
+  "id": "2d2a4084-d2a7-45b6-b313-cafb5c9d5244",
+  "alias": "PulseNewsActionsCommandSet",
+  "componentType": "Extension",
+  "extensionType": "ListViewCommandSet",
+
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+
+  "items": {
+    "PROMOTE_BREAKING": {
+      "title": { "default": "Promote in PulseNews" },
+      "iconImageUrl": "./icons/request.svg",
+      "type": "command"
+    },
+    "PREVIEW_CARD": {
+      "title": { "default": "PulseNews Card Preview" },
+      "iconImageUrl": "./icons/cancel.svg",
+      "type": "command"
+    }
+  }
+}

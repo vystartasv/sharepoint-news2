@@ -1,0 +1,42 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "eef82dd9-b3f8-4fe7-93a1-a8ecf89cd3b6",
+  "alias": "PulseNewsHubWebPart",
+  "componentType": "WebPart",
+
+  "version": "*",
+  "manifestVersion": 2,
+
+  "requiresCustomScript": false,
+  "supportedHosts": ["SharePointWebPart", "TeamsPersonalApp", "TeamsTab", "SharePointFullPage"],
+  "supportsThemeVariants": true,
+
+  "preconfiguredEntries": [
+    {
+      "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+      "group": { "default": "Communication & News" },
+      "title": { "default": "PulseNews Hub" },
+      "description": { "default": "Multi-view SharePoint Newsroom web part with 6 layouts, live filtering, bookmarks, and an in-place reader drawer." },
+      "officeFabricIconFontName": "News",
+      "properties": {
+        "title": "Newsroom Hub",
+        "subtitle": "Company dispatches, engineering milestones, and team highlights",
+        "defaultView": "frontpage",
+        "allowViewSwitch": true,
+        "showSearch": true,
+        "showFilters": true,
+        "openInReaderDrawer": true,
+        "backendMode": "auto",
+        "editorialListTitle": "PulseNews",
+        "additionalSiteUrls": "",
+        "includeRegularPages": false,
+        "includeDemoFallback": true,
+        "maxItems": 12,
+        "columns": 3,
+        "compactDensity": false,
+        "defaultSort": "smart",
+        "accentPreset": "theme"
+      }
+    }
+  ]
+}

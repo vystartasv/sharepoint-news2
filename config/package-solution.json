@@ -1,0 +1,44 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/package-solution.schema.json",
+  "solution": {
+    "name": "pulse-news-spfx-client-side-solution",
+    "id": "10c72e2d-b9fe-42c6-a9b5-049a9464bbc1",
+    "version": "1.0.0.0",
+    "includeClientSideAssets": true,
+    "skipFeatureDeployment": false,
+    "developer": {
+      "name": "PulseNews Contributors",
+      "websiteUrl": "https://github.com/vystartasv/sharepoint-news2",
+      "privacyUrl": "https://github.com/vystartasv/sharepoint-news2/blob/main/LICENSE",
+      "termsOfUseUrl": "https://github.com/vystartasv/sharepoint-news2/blob/main/LICENSE",
+      "mpnId": "Undefined-1.24.2"
+    },
+    "metadata": {
+      "shortDescription": {
+        "default": "PulseNews Hub: multi-view SharePoint News web part and editorial extension pack"
+      },
+      "longDescription": {
+        "default": "Open-source SharePoint Framework 1.24 solution combining a 6-view editorial News Hub web part, hybrid Site Pages + PulseNews list/content-type backend, site-wide Breaking News Ticker customizer, and ListView editorial command actions."
+      },
+      "screenshotPaths": [],
+      "videoUrl": "",
+      "categories": []
+    },
+    "features": [
+      {
+        "title": "PulseNews Editorial Pack Feature",
+        "description": "Activates PulseNews Hub extensions (Breaking News Ticker Application Customizer and Editorial ListView Command Set).",
+        "id": "cadce24c-09ea-4e60-ab03-d33e1cfb4510",
+        "version": "1.0.0.0",
+        "assets": {
+          "elementManifests": [
+            "elements.xml"
+          ]
+        }
+      }
+    ]
+  },
+  "paths": {
+    "zippedPackage": "solution/pulse-news-spfx.sppkg"
+  }
+}

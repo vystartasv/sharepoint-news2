@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Elements xmlns="http://schemas.microsoft.com/sharepoint/">
+    <CustomAction
+        Title="PulseNewsTickerApplicationCustomizer"
+        Location="ClientSideExtension.ApplicationCustomizer"
+        ClientSideComponentId="09604d65-08d8-4f90-a0ce-d3af00a171b3"
+        ClientSideComponentProperties="{&quot;listTitle&quot;:&quot;PulseNews&quot;,&quot;onlyWhenBreaking&quot;:true,&quot;maxItems&quot;:5}">
+    </CustomAction>
+    <CustomAction
+        Title="PulseNewsActionsCommandSet"
+        Location="ClientSideExtension.ListViewCommandSet.CommandBar"
+        RegistrationId="100"
+        RegistrationType="List"
+        ClientSideComponentId="2d2a4084-d2a7-45b6-b313-cafb5c9d5244"
+        ClientSideComponentProperties="{&quot;listTitle&quot;:&quot;PulseNews&quot;}">
+    </CustomAction>
+</Elements>
