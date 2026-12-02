@@ -36,7 +36,7 @@ export const ChronicleView: React.FC<INewsViewProps> = ({
       {grouped.map((group) => (
         <section key={group.bucket} className={styles.chronicleSection}>
           <div className={styles.chronicleBucketHeader}>
-            <span className={styles.chronicleBucketPill}>{group.bucket}</span>
+            <span className={styles.chronicleBucketPill} data-testid="pulsenews-time-bucket">{group.bucket}</span>
             <span className={styles.chronicleBucketCount}>{group.items.length}</span>
           </div>
           <div className={styles.chronicleTrack}>

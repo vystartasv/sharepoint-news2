@@ -88,36 +88,36 @@ export const NEWS_VIEW_OPTIONS: ReadonlyArray<INewsViewOption> = [
     id: 'frontpage',
     label: 'Front Page',
     shortLabel: 'Front',
-    description: 'Asymmetric lead story paired with a headline wire rail'
+    description: 'Lead with the most important update, then scan the latest headlines.'
   },
   {
     id: 'bento',
     label: 'Bento Mosaic',
     shortLabel: 'Bento',
-    description: 'Weighted editorial tiles highlighting featured stories'
+    description: 'See a visual mix of featured stories and supporting updates.'
   },
   {
     id: 'cards',
     label: 'Editorial Cards',
     shortLabel: 'Cards',
-    description: 'Balanced multi-column visual story cards'
+    description: 'Browse the full newsroom by topic, photo, and summary.'
   },
   {
     id: 'wire',
     label: 'Newsroom Wire',
     shortLabel: 'Wire',
-    description: 'High-density scannable executive headline feed'
+    description: 'Scan headlines quickly with priority, author, and publication time.'
   },
   {
     id: 'carousel',
     label: 'Story Showcase',
     shortLabel: 'Deck',
-    description: 'Keyboard-accessible horizontal spotlight deck'
+    description: 'Present one complete story at a time for a focused briefing.'
   },
   {
     id: 'chronicle',
     label: 'Chronicle',
     shortLabel: 'Timeline',
-    description: 'Date-grouped chronological briefing timeline'
+    description: 'Follow updates across today, this week, this month, and earlier.'
   }
 ];

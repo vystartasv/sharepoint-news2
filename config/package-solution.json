@@ -3,7 +3,7 @@
   "solution": {
     "name": "pulse-news-spfx-client-side-solution",
     "id": "10c72e2d-b9fe-42c6-a9b5-049a9464bbc1",
-    "version": "1.1.5.0",
+    "version": "1.1.7.0",
     "includeClientSideAssets": true,
     "skipFeatureDeployment": false,
     "developer": {
@@ -29,7 +29,7 @@
         "title": "PulseNews Editorial Pack Feature",
         "description": "Activates PulseNews Hub extensions (Breaking News Ticker Application Customizer and Editorial ListView Command Set).",
         "id": "cadce24c-09ea-4e60-ab03-d33e1cfb4510",
-        "version": "1.1.5.0",
+        "version": "1.1.7.0",
         "assets": {
           "elementManifests": [
             "elements.xml"

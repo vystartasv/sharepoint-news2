@@ -9,7 +9,7 @@ Score each dimension from 1 (weak) to 5 (ready):
 | Immediate story | Audience, current priority, and next action are clear within a few seconds. |
 | Editorial credibility | Distinct, timely stories give useful context, owner, timeframe, and a realistic action. |
 | Visual hierarchy | The lead is clear; typography, whitespace, density, and page composition feel deliberate. |
-| View integrity | Every view uses the content well, remains complete, and works on narrow screens and with a keyboard. |
+| View integrity | Every view serves a distinct reading job, remains complete, and works on narrow screens and with a keyboard. |
 | Trust and framing | Fiction is disclosed, brand inspiration is unaffiliated, and screenshots have a neutral margin without private details. |
 
 Ready means an average score of at least 4, no dimension below 3, and no unresolved trust, accessibility, or clipping issue. Record evidence, fix the highest-impact weakness, and score again.
@@ -19,6 +19,7 @@ Ready means an average score of at least 4, no dimension below 3, and no unresol
 - Use a mix suited to the department: context, operations, guidance, events or learning, progress recaps, and people stories where they fit.
 - Give every story a distinct purpose and a concrete summary. Include an owner, timing, and next step when relevant.
 - Do not label routine content as breaking. Use plausible publication timing and avoid repetitive placeholder copy.
+- Spread sample publication dates over a believable period when the demo needs to show chronology. Keep relative ages, date buckets, deadlines, and future events consistent; older stories should remain useful after their original calls to action expire.
 - Make all people, events, and generated stock-style images fictional, disclose concept data quietly, and do not imply affiliation with brands used for visual inspiration.
 - Publicly reachable logos and brand files are not automatically available for unrestricted reuse. Check each official brand’s usage rules; use distinct department identities and broad color cues when permission is unclear.
 

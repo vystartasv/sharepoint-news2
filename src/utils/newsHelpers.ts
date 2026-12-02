@@ -113,6 +113,10 @@ export function formatRelativeDate(isoDate: string, now: Date = new Date()): str
   if (diffMs >= 0 && diffDays < 7) {
     return `${diffDays}d ago`;
   }
+  if (diffMs >= 0 && diffDays < 31) {
+    const weeks: number = Math.floor(diffDays / 7);
+    return `${weeks} week${weeks === 1 ? '' : 's'} ago`;
+  }
   const dateObj: Date = new Date(parsedMs);
   return dateObj.toLocaleDateString('en-US', {
     month: 'short',

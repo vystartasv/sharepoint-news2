@@ -341,6 +341,8 @@ export const PulseNewsHub: React.FC<IPulseNewsHubProps> = (props): React.ReactEl
 
   const isDemoOnly: boolean =
     activeSources.length === 1 && activeSources[0] === 'demo';
+  const activeViewDescription: string | undefined =
+    NEWS_VIEW_OPTIONS.find((option) => option.id === activeView)?.description;
 
   return (
     <section
@@ -605,6 +607,11 @@ export const PulseNewsHub: React.FC<IPulseNewsHubProps> = (props): React.ReactEl
         </div>
       ) : (
         <>
+          {activeViewDescription && (
+            <p className={styles.viewContext} aria-live="polite" data-testid="pulsenews-view-context">
+              {activeViewDescription}
+            </p>
+          )}
           {renderActiveView()}
 
           {filteredAndSorted.length > displayedArticles.length && (

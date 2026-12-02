@@ -11,6 +11,8 @@
 - **Editorial commands:** a ListView Command Set for previewing stories and changing their editorial priority.
 - **Theme-aware UI:** responsive layouts that follow the current SharePoint theme, with no external runtime fonts or CDN assets.
 
+Each view has a distinct reading job: Front Page leads with the priority story, Bento gives a visual editorial mix, Cards support topic browsing, Wire favors rapid scanning, Deck presents one story at a time, and Timeline groups updates by age. Sample timelines span today through earlier weeks so publication time is visible across the layouts.
+
 The web part works with native news pages by default. The editorial list and content type are optional and can be created from the web part by a site owner.
 
 ## Requirements
