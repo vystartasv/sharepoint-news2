@@ -10,6 +10,22 @@
         }
       ]
     },
+    "pulse-events-hub-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/pulseEventsHubWebPart/PulseEventsHubWebPart.js",
+          "manifest": "./src/webparts/pulseEventsHubWebPart/PulseEventsHubWebPart.manifest.json"
+        }
+      ]
+    },
+    "pulse-start-journey-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/pulseStartJourneyWebPart/PulseStartJourneyWebPart.js",
+          "manifest": "./src/webparts/pulseStartJourneyWebPart/PulseStartJourneyWebPart.manifest.json"
+        }
+      ]
+    },
     "pulse-news-ticker-application-customizer": {
       "components": [
         {

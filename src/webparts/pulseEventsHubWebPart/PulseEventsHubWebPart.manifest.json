@@ -1,0 +1,24 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "f4132642-bc8b-4570-9387-19ce26b1bbbf",
+  "alias": "PulseEventsHubWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+  "supportedHosts": ["SharePointWebPart", "SharePointFullPage"],
+  "supportsThemeVariants": true,
+  "preconfiguredEntries": [
+    {
+      "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+      "group": { "default": "Events & Experiences" },
+      "title": { "default": "PulseEvents Hub" },
+      "description": { "default": "Discover events, see what is coming up, and manage your registrations." },
+      "officeFabricIconFontName": "Calendar",
+      "properties": {
+        "title": "Events for your team",
+        "subtitle": "Learn together, share progress, and make room to connect."
+      }
+    }
+  ]
+}

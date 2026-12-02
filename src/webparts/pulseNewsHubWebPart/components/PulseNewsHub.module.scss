@@ -1039,19 +1039,35 @@
 }
 
 .carouselDot {
-  width: 8px;
+  position: relative;
+  width: 24px;
   height: 8px;
   padding: 0;
   border: none;
-  border-radius: var(--pn-radius-pill);
-  background: var(--pn-border);
+  border-radius: 0;
+  background: transparent;
   cursor: pointer;
-  transition: background-color 180ms var(--pn-ease);
+
+  &::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 24px;
+    height: 8px;
+    border-radius: var(--pn-radius-pill);
+    background: var(--pn-border);
+    content: "";
+    transform: scaleX(.3333);
+    transform-origin: left center;
+    transition: transform 180ms var(--pn-ease), background-color 180ms var(--pn-ease);
+  }
 }
 
 .carouselDotActive {
-  width: 24px;
-  background: var(--pn-accent);
+  &::before {
+    transform: scaleX(1);
+    background: var(--pn-accent);
+  }
 }
 
 .carouselNavBtns {

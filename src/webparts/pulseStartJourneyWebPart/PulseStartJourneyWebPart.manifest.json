@@ -1,0 +1,24 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "a744c7af-9bd9-4f31-9550-ad137012de93",
+  "alias": "PulseStartJourneyWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+  "supportedHosts": ["SharePointWebPart", "SharePointFullPage"],
+  "supportsThemeVariants": true,
+  "preconfiguredEntries": [
+    {
+      "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+      "group": { "default": "People & Culture" },
+      "title": { "default": "PulseStart Journey" },
+      "description": { "default": "Coordinate a new hire's first 90 days with a clear employee and manager journey." },
+      "officeFabricIconFontName": "People",
+      "properties": {
+        "title": "Your first 90 days",
+        "subtitle": "A steady start, with the right people and next steps in view."
+      }
+    }
+  ]
+}
