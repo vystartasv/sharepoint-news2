@@ -70,13 +70,14 @@ interface IEventCardProps {
   event: IDemoEvent;
   registered: boolean;
   waitlisted: boolean;
+  seatsLeft: number;
   onOpen: (event: IDemoEvent) => void;
   onRsvp: (event: IDemoEvent) => void;
   compact?: boolean;
 }
 
-const EventCard: React.FC<IEventCardProps> = ({ event, registered, waitlisted, onOpen, onRsvp, compact = false }): React.ReactElement => {
-  const full = event.registered >= event.capacity;
+const EventCard: React.FC<IEventCardProps> = ({ event, registered, waitlisted, seatsLeft, onOpen, onRsvp, compact = false }): React.ReactElement => {
+  const full = seatsLeft <= 0;
   return (
     <article className={`${styles.eventCard} ${compact ? styles.eventCardCompact : ''}`}>
       {!compact && (
@@ -103,9 +104,9 @@ const EventCard: React.FC<IEventCardProps> = ({ event, registered, waitlisted, o
           <span>{event.format}</span>
         </div>
         <div className={styles.eventCardBottom}>
-          <span className={styles.capacity}>{full ? 'Waitlist only' : `${Math.max(event.capacity - event.registered, 0)} seats left`}</span>
+          <span className={styles.capacity}>{full ? 'Waitlist only' : `${seatsLeft} ${seatsLeft === 1 ? 'seat' : 'seats'} left`}</span>
           <button type="button" className={`${styles.rsvpButton} ${registered || waitlisted ? styles.rsvpButtonActive : ''}`} onClick={() => onRsvp(event)}>
-            {registered ? 'Registered' : waitlisted ? 'Leave waitlist' : full ? 'Join waitlist' : 'RSVP'}
+            {registered ? 'Cancel registration' : waitlisted ? 'Leave waitlist' : full ? 'Join waitlist' : 'RSVP'}
           </button>
         </div>
       </div>
@@ -114,6 +115,7 @@ const EventCard: React.FC<IEventCardProps> = ({ event, registered, waitlisted, o
 };
 
 const PulseEventsHub: React.FC<IPulseEventsHubProps> = ({ title, subtitle, siteUrl, isDarkTheme, themeVariant }): React.ReactElement => {
+  const instanceId = React.useId().replace(/:/g, '');
   const events = React.useMemo(() => getDemoEvents(siteUrl), [siteUrl]);
   const firstRegistrations = React.useMemo(() => events.slice(0, 2).map((event) => event.id), [events]);
   const storageKey = `pulseevents:registrations:${siteUrl}`;
@@ -124,6 +126,40 @@ const PulseEventsHub: React.FC<IPulseEventsHubProps> = ({ title, subtitle, siteU
   const [calendarMonth, setCalendarMonth] = React.useState<Date>(() => new Date(events[0].start.getFullYear(), events[0].start.getMonth(), 1));
   const [selectedDay, setSelectedDay] = React.useState<string>(() => localDateKey(events[0].start));
   const [notice, setNotice] = React.useState('');
+  const dialogRef = React.useRef<HTMLElement>(null);
+  const dialogCloseRef = React.useRef<HTMLButtonElement>(null);
+  const returnFocusRef = React.useRef<HTMLElement | null>(null);
+
+  React.useEffect(() => {
+    if (!selectedEvent) return undefined;
+    returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    dialogCloseRef.current?.focus();
+    const trapFocus = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setSelectedEvent(undefined);
+        return;
+      }
+      if (event.key !== 'Tab' || !dialogRef.current) return;
+      const focusable = dialogRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const activeIsOutside = !dialogRef.current.contains(document.activeElement);
+      if (event.shiftKey && (document.activeElement === first || activeIsOutside)) {
+        event.preventDefault();
+        window.requestAnimationFrame(() => last.focus());
+      } else if (!event.shiftKey && (document.activeElement === last || activeIsOutside)) {
+        event.preventDefault();
+        window.requestAnimationFrame(() => first.focus());
+      }
+    };
+    document.addEventListener('keydown', trapFocus, true);
+    return () => {
+      document.removeEventListener('keydown', trapFocus, true);
+      returnFocusRef.current?.focus();
+    };
+  }, [selectedEvent]);
 
   React.useEffect(() => {
     try { window.localStorage.setItem(storageKey, JSON.stringify(eventState)); } catch { /* Demo interactions remain available if storage is blocked. */ }
@@ -144,8 +180,14 @@ const PulseEventsHub: React.FC<IPulseEventsHubProps> = ({ title, subtitle, siteU
 
   const filtered = events.filter((event) => category === 'All' || event.category === category);
   const listed = view === 'mine' ? filtered.filter((event) => eventState.registered.indexOf(event.id) >= 0 || eventState.waitlist.indexOf(event.id) >= 0) : filtered;
+  const seatsLeftFor = (event: IDemoEvent): number => {
+    const seededRegistration = firstRegistrations.indexOf(event.id) >= 0 ? 1 : 0;
+    const currentRegistration = eventState.registered.indexOf(event.id) >= 0 ? 1 : 0;
+    return Math.max(event.capacity - event.registered - currentRegistration + seededRegistration, 0);
+  };
+
   const rsvp = (event: IDemoEvent): void => {
-    const full = event.registered >= event.capacity;
+    const full = seatsLeftFor(event) <= 0;
     if (eventState.registered.indexOf(event.id) >= 0) {
       setEventState((current) => ({ ...current, registered: current.registered.filter((id) => id !== event.id) }));
       setNotice(`Registration cancelled for ${event.title}.`);
@@ -159,6 +201,14 @@ const PulseEventsHub: React.FC<IPulseEventsHubProps> = ({ title, subtitle, siteU
       setEventState((current) => ({ ...current, registered: current.registered.indexOf(event.id) >= 0 ? current.registered : current.registered.concat(event.id), waitlist: current.waitlist.filter((id) => id !== event.id) }));
       setNotice(`You’re registered for ${event.title}.`);
     }
+  };
+
+  const moveMonth = (offset: number): void => {
+    const target = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + offset, 1);
+    const firstEvent = events.find((event) => event.start.getFullYear() === target.getFullYear() && event.start.getMonth() === target.getMonth());
+    const selected = firstEvent ? new Date(firstEvent.start) : target;
+    setCalendarMonth(target);
+    setSelectedDay(localDateKey(selected));
   };
 
   const monthDays = React.useMemo(() => {
@@ -191,14 +241,14 @@ const PulseEventsHub: React.FC<IPulseEventsHubProps> = ({ title, subtitle, siteU
         {([
           ['discover', 'Discover'], ['calendar', 'Calendar'], ['mine', 'My schedule']
         ] as const).map(([id, label]) => (
-          <button key={id} id={`pulseevents-tab-${id}`} type="button" role="tab" aria-controls={`pulseevents-panel-${id}`} aria-selected={view === id} tabIndex={view === id ? 0 : -1} className={view === id ? styles.viewTabActive : ''} onKeyDown={(event) => {
+          <button key={id} id={`${instanceId}-tab-${id}`} type="button" role="tab" aria-controls={`${instanceId}-panel-${id}`} aria-selected={view === id} tabIndex={view === id ? 0 : -1} className={view === id ? styles.viewTabActive : ''} onKeyDown={(event) => {
             if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
             event.preventDefault();
             const views: EventView[] = ['discover', 'calendar', 'mine'];
             const current = views.indexOf(id);
             const next = views[(current + (event.key === 'ArrowRight' ? 1 : views.length - 1)) % views.length];
             setView(next);
-            document.getElementById(`pulseevents-tab-${next}`)?.focus();
+            document.getElementById(`${instanceId}-tab-${next}`)?.focus();
           }} onClick={() => setView(id)} data-testid={`pulseevents-view-${id}`}>
             {label}{id === 'mine' && eventState.registered.length > 0 && <span className={styles.tabCount}>{eventState.registered.length}</span>}
           </button>
@@ -220,7 +270,7 @@ const PulseEventsHub: React.FC<IPulseEventsHubProps> = ({ title, subtitle, siteU
       )}
 
       {view === 'discover' && (
-        <section id="pulseevents-panel-discover" role="tabpanel" aria-labelledby="pulseevents-tab-discover" tabIndex={0} data-testid="pulseevents-panel-discover">
+        <section id={`${instanceId}-panel-discover`} role="tabpanel" aria-labelledby={`${instanceId}-tab-discover`} tabIndex={0} data-testid="pulseevents-panel-discover">
           {listed.length > 0 ? (
             <>
               <div className={styles.discoverLayout}>
@@ -238,7 +288,7 @@ const PulseEventsHub: React.FC<IPulseEventsHubProps> = ({ title, subtitle, siteU
                       <span><strong>{listed[0].format}</strong>{listed[0].location}</span>
                     </div>
                     <div className={styles.featuredActions}>
-                      <button type="button" className={styles.primaryButton} onClick={() => rsvp(listed[0])}>{eventState.registered.indexOf(listed[0].id) >= 0 ? 'Cancel registration' : eventState.waitlist.indexOf(listed[0].id) >= 0 ? 'Leave waitlist' : listed[0].registered >= listed[0].capacity ? 'Join waitlist' : 'Reserve a place'}</button>
+                      <button type="button" className={styles.primaryButton} onClick={() => rsvp(listed[0])}>{eventState.registered.indexOf(listed[0].id) >= 0 ? 'Cancel registration' : eventState.waitlist.indexOf(listed[0].id) >= 0 ? 'Leave waitlist' : seatsLeftFor(listed[0]) <= 0 ? 'Join waitlist' : 'Reserve a place'}</button>
                       <button type="button" className={styles.textButton} onClick={() => setSelectedEvent(listed[0])}>Event details <span aria-hidden="true">→</span></button>
                     </div>
                   </div>
@@ -251,12 +301,12 @@ const PulseEventsHub: React.FC<IPulseEventsHubProps> = ({ title, subtitle, siteU
                       <span className={styles.nextEventCopy}><strong>{event.title}</strong><span>{formatTime(event.start)} · {event.format}</span></span>
                     </button>
                   )) : <p className={styles.categoryCaughtUp}>You’re caught up on this category.</p>}
-                  <div className={styles.capacityNote}><span className={styles.capacityMark} aria-hidden="true" /> Places update as colleagues register</div>
+                  <div className={styles.capacityNote}><span className={styles.capacityMark} aria-hidden="true" /> Sample attendance · your RSVP updates this browser’s plan</div>
                 </aside>
               </div>
               {listed.length > 1 && <div className={styles.sectionHeading}><h3>More events</h3><span>{listed.length - 1} events</span></div>}
               <div className={styles.eventGrid} data-testid="pulseevents-discover-grid">
-                {listed.slice(1).map((event) => <EventCard key={event.id} event={event} registered={eventState.registered.indexOf(event.id) >= 0} waitlisted={eventState.waitlist.indexOf(event.id) >= 0} onOpen={setSelectedEvent} onRsvp={rsvp} />)}
+                {listed.slice(1).map((event) => <EventCard key={event.id} event={event} registered={eventState.registered.indexOf(event.id) >= 0} waitlisted={eventState.waitlist.indexOf(event.id) >= 0} seatsLeft={seatsLeftFor(event)} onOpen={setSelectedEvent} onRsvp={rsvp} />)}
               </div>
             </>
           ) : <div className={styles.emptyState}><h3>No registrations in this category</h3><p>Choose another category or browse all upcoming events.</p><button type="button" className={styles.textButton} onClick={() => { setView('discover'); setCategory('All'); }}>Show all events</button></div>}
@@ -264,13 +314,13 @@ const PulseEventsHub: React.FC<IPulseEventsHubProps> = ({ title, subtitle, siteU
       )}
 
       {view === 'calendar' && (
-        <section id="pulseevents-panel-calendar" role="tabpanel" aria-labelledby="pulseevents-tab-calendar" tabIndex={0} className={styles.calendarLayout} data-testid="pulseevents-panel-calendar">
+        <section id={`${instanceId}-panel-calendar`} role="tabpanel" aria-labelledby={`${instanceId}-tab-calendar`} tabIndex={0} className={styles.calendarLayout} data-testid="pulseevents-panel-calendar">
           <section className={styles.calendarPanel} aria-label="Event calendar">
             <div className={styles.calendarHeader}>
               <div><h3>{formatDate(calendarMonth, { month: 'long', year: 'numeric' })}</h3><p>{calendarEvents.length} scheduled events</p></div>
               <div className={styles.monthButtons}>
-                <button type="button" onClick={() => setCalendarMonth(new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() - 1, 1))} aria-label="Previous month">‹</button>
-                <button type="button" onClick={() => setCalendarMonth(new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 1))} aria-label="Next month">›</button>
+                <button type="button" onClick={() => moveMonth(-1)} aria-label="Previous month">‹</button>
+                <button type="button" onClick={() => moveMonth(1)} aria-label="Next month">›</button>
               </div>
             </div>
             <div className={styles.calendarGrid}>
@@ -286,30 +336,30 @@ const PulseEventsHub: React.FC<IPulseEventsHubProps> = ({ title, subtitle, siteU
             <div className={styles.calendarLegend}><span /><span>Events scheduled</span></div>
           </section>
           <section className={styles.selectedDayPanel} aria-live="polite">
-            <div className={styles.sectionHeading}><h3>{formatDate(new Date(`${selectedDay}T12:00:00`), { weekday: 'long', month: 'long', day: 'numeric' })}</h3><span>{selectedDayEvents.length} events</span></div>
-            {selectedDayEvents.length > 0 ? selectedDayEvents.map((event) => <EventCard key={event.id} event={event} registered={eventState.registered.indexOf(event.id) >= 0} waitlisted={eventState.waitlist.indexOf(event.id) >= 0} onOpen={setSelectedEvent} onRsvp={rsvp} compact />) : <div className={styles.dayEmpty}><p>No events are scheduled for this day.</p><span>Try a marked date to see the session details.</span></div>}
+            <div className={styles.sectionHeading}><h3>{formatDate(new Date(`${selectedDay}T12:00:00`), { weekday: 'long', month: 'long', day: 'numeric' })}</h3><span>{selectedDayEvents.length} {selectedDayEvents.length === 1 ? 'event' : 'events'}</span></div>
+            {selectedDayEvents.length > 0 ? selectedDayEvents.map((event) => <EventCard key={event.id} event={event} registered={eventState.registered.indexOf(event.id) >= 0} waitlisted={eventState.waitlist.indexOf(event.id) >= 0} seatsLeft={seatsLeftFor(event)} onOpen={setSelectedEvent} onRsvp={rsvp} compact />) : <div className={styles.dayEmpty}><p>No events are scheduled for this day.</p><span>Try a marked date to see the session details.</span></div>}
           </section>
         </section>
       )}
 
       {view === 'mine' && (
-        <section id="pulseevents-panel-mine" role="tabpanel" aria-labelledby="pulseevents-tab-mine" tabIndex={0} className={styles.mySchedule} data-testid="pulseevents-panel-mine">
+        <section id={`${instanceId}-panel-mine`} role="tabpanel" aria-labelledby={`${instanceId}-tab-mine`} tabIndex={0} className={styles.mySchedule} data-testid="pulseevents-panel-mine">
           <div className={styles.sectionHeading}><h3>Your event plan</h3><span>{eventState.registered.length} confirmed · {eventState.waitlist.length} waitlist</span></div>
-            {listed.length > 0 ? <div className={styles.myEventList}>{listed.map((event) => <EventCard key={event.id} event={event} registered={eventState.registered.indexOf(event.id) >= 0} waitlisted={eventState.waitlist.indexOf(event.id) >= 0} onOpen={setSelectedEvent} onRsvp={rsvp} compact />)}</div> : <div className={styles.emptyState}><h3>Your calendar is open</h3><p>Reserve a place at a session that helps with your work or brings your team together.</p><button type="button" className={styles.primaryButton} onClick={() => setView('discover')}>Explore events</button></div>}
+            {listed.length > 0 ? <div className={styles.myEventList}>{listed.map((event) => <EventCard key={event.id} event={event} registered={eventState.registered.indexOf(event.id) >= 0} waitlisted={eventState.waitlist.indexOf(event.id) >= 0} seatsLeft={seatsLeftFor(event)} onOpen={setSelectedEvent} onRsvp={rsvp} compact />)}</div> : <div className={styles.emptyState}><h3>Your calendar is open</h3><p>Reserve a place at a session that helps with your work or brings your team together.</p><button type="button" className={styles.primaryButton} onClick={() => setView('discover')}>Explore events</button></div>}
         </section>
       )}
 
       {selectedEvent && (
         <div className={styles.dialogBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedEvent(undefined); }}>
-          <section className={styles.eventDialog} role="dialog" aria-modal="true" aria-labelledby="pulseevent-dialog-title" onKeyDown={(event) => { if (event.key === 'Escape') setSelectedEvent(undefined); }}>
-            <button type="button" className={styles.dialogClose} onClick={() => setSelectedEvent(undefined)} aria-label="Close event details">×</button>
+          <section ref={dialogRef} className={styles.eventDialog} role="dialog" aria-modal="true" aria-labelledby={`${instanceId}-dialog-title`} tabIndex={-1}>
+            <button ref={dialogCloseRef} type="button" className={styles.dialogClose} onClick={() => setSelectedEvent(undefined)} aria-label="Close event details">×</button>
             <img className={styles.dialogImage} src={selectedEvent.image} alt="" />
             <div className={styles.dialogBody}>
               <div className={styles.eventCardTop}><span className={styles.category}>{selectedEvent.category}</span><span className={styles.distance}>{distanceLabel(selectedEvent.start)}</span></div>
-              <h2 id="pulseevent-dialog-title">{selectedEvent.title}</h2>
+              <h2 id={`${instanceId}-dialog-title`}>{selectedEvent.title}</h2>
               <p>{selectedEvent.summary}</p>
-              <dl className={styles.dialogFacts}><div><dt>When</dt><dd>{formatDate(selectedEvent.start, { weekday: 'long', month: 'long', day: 'numeric' })}<br />{formatTime(selectedEvent.start)}–{formatTime(selectedEvent.end)}</dd></div><div><dt>Where</dt><dd>{selectedEvent.location}<br />{selectedEvent.format}</dd></div><div><dt>Host</dt><dd>{selectedEvent.host}</dd></div><div><dt>Availability</dt><dd>{Math.max(selectedEvent.capacity - selectedEvent.registered, 0)} of {selectedEvent.capacity} places remaining</dd></div></dl>
-              <div className={styles.featuredActions}><button type="button" className={styles.primaryButton} onClick={() => rsvp(selectedEvent)}>{eventState.registered.indexOf(selectedEvent.id) >= 0 ? 'Cancel registration' : eventState.waitlist.indexOf(selectedEvent.id) >= 0 ? 'Leave waitlist' : selectedEvent.registered >= selectedEvent.capacity ? 'Join waitlist' : 'Reserve a place'}</button><button type="button" className={styles.textButton} onClick={() => downloadCalendarInvite(selectedEvent)}>Download calendar invite (.ics)</button></div>
+              <dl className={styles.dialogFacts}><div><dt>When</dt><dd>{formatDate(selectedEvent.start, { weekday: 'long', month: 'long', day: 'numeric' })}<br />{formatTime(selectedEvent.start)}–{formatTime(selectedEvent.end)}</dd></div><div><dt>Where</dt><dd>{selectedEvent.location}<br />{selectedEvent.format}</dd></div><div><dt>Host</dt><dd>{selectedEvent.host}</dd></div><div><dt>Sample availability</dt><dd>{seatsLeftFor(selectedEvent)} of {selectedEvent.capacity} places remaining</dd></div></dl>
+              <div className={styles.featuredActions}><button type="button" className={styles.primaryButton} onClick={() => rsvp(selectedEvent)}>{eventState.registered.indexOf(selectedEvent.id) >= 0 ? 'Cancel registration' : eventState.waitlist.indexOf(selectedEvent.id) >= 0 ? 'Leave waitlist' : seatsLeftFor(selectedEvent) <= 0 ? 'Join waitlist' : 'Reserve a place'}</button><button type="button" className={styles.textButton} onClick={() => downloadCalendarInvite(selectedEvent)}>Download calendar invite (.ics)</button></div>
             </div>
           </section>
         </div>

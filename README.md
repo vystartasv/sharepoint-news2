@@ -1,6 +1,6 @@
 # PulseNews
 
-**A multi-view news hub and editorial extension pack for SharePoint Online.** PulseNews brings six layouts, useful reader controls, and an optional structured editorial backend to modern SharePoint pages.
+**A SharePoint communications showcase for news, events, and employee onboarding.** PulseNews brings six newsroom layouts, two department-specific concepts, useful reader controls, and an optional structured editorial backend to modern SharePoint pages.
 
 ## What’s included
 
@@ -43,6 +43,35 @@ These three independent demos pair a department newsroom with a brand-inspired S
 Each newsroom contains ten fictional stories illustrated by four generated, stock-style photos selected to fit their subjects. The gallery links to all six views for each department, with space around the web part so the complete layout is visible.
 
 The [showcase quality bar](docs/showcase-quality.md) documents how the pages and screenshot gallery are reviewed for believable content, clear hierarchy, complete views, and trustworthy framing.
+
+### Two additional department pitches
+
+PulseEvents is an internal communications concept for Cloud Engineering. It pairs event discovery and category filters with a month calendar, a personal schedule, capacity-aware RSVP and waitlist states, event details, and downloadable ICS invites. Registration and attendance are fictional sample data; RSVP changes are saved in this browser for this demo site only.
+
+PulseStart is a People Operations concept that gives a new hire a personal first-90-days path, milestones, a next step, and named manager and buddy contacts. Jordan Lee, Devon Chen, and Avery Kim are fictional. Checklist progress is saved in this browser only and can be restored to the sample state.
+
+Both are concept demos, not connected to an event service or HR system. The images are generated stock-style visuals. The brand-inspired newsroom demos above are independent concept work and are not affiliated with or endorsed by Apple, Microsoft, or Google.
+
+<details open>
+<summary><strong>PulseEvents · Cloud Engineering</strong> — discovery, calendar, and personal schedule</summary>
+
+<table>
+<tr>
+<td><strong>Discover events</strong><br><a href="docs/showcase/pulse-events-cloud-engineering/discover.png"><img src="docs/showcase/pulse-events-cloud-engineering/discover.png" width="480" alt="PulseEvents event discovery for Cloud Engineering"></a></td>
+<td><strong>Month calendar</strong><br><a href="docs/showcase/pulse-events-cloud-engineering/calendar.png"><img src="docs/showcase/pulse-events-cloud-engineering/calendar.png" width="480" alt="PulseEvents month calendar with selected event details"></a></td>
+</tr>
+<tr>
+<td><strong>My schedule</strong><br><a href="docs/showcase/pulse-events-cloud-engineering/my-schedule.png"><img src="docs/showcase/pulse-events-cloud-engineering/my-schedule.png" width="480" alt="PulseEvents personal schedule with confirmed and waitlisted sample events"></a></td>
+<td><strong>Event details</strong><br><a href="docs/showcase/pulse-events-cloud-engineering/event-details.png"><img src="docs/showcase/pulse-events-cloud-engineering/event-details.png" width="480" alt="PulseEvents event details, sample availability, RSVP, and calendar invite"></a></td>
+</tr>
+</table>
+</details>
+
+<details open>
+<summary><strong>PulseStart · People Operations</strong> — a personalized 90-day journey</summary>
+
+<a href="docs/showcase/pulse-start-people-operations/journey.png"><img src="docs/showcase/pulse-start-people-operations/journey.png" width="720" alt="PulseStart personalized 90-day onboarding journey for fictional new hire Jordan Lee"></a>
+</details>
 
 <details open>
 <summary><strong>Apple-inspired · Product Design</strong> — six web-part views</summary>

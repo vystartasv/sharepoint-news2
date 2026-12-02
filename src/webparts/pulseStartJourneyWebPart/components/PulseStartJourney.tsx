@@ -38,7 +38,7 @@ const ALL_TASKS: JourneyTask[] = PHASES.reduce((tasks, phase) => tasks.concat(ph
 function dateForDay(day: number): Date {
   const start = new Date();
   start.setHours(12, 0, 0, 0);
-  start.setDate(start.getDate() - 12 + day - 1);
+  start.setDate(start.getDate() - 12 + day);
   return start;
 }
 
@@ -68,6 +68,7 @@ const CalendarIcon: React.FC = (): React.ReactElement => (
 );
 
 const PulseStartJourney: React.FC<IPulseStartJourneyProps> = ({ title, subtitle, siteUrl, isDarkTheme, themeVariant }): React.ReactElement => {
+  const instanceId = React.useId().replace(/:/g, '');
   const storageKey = `pulsestart:journey:${siteUrl}`;
   const [completed, setCompleted] = React.useState<string[]>(() => loadProgress(storageKey));
   const [saved, setSaved] = React.useState(true);
@@ -101,7 +102,7 @@ const PulseStartJourney: React.FC<IPulseStartJourneyProps> = ({ title, subtitle,
   };
 
   const resetProgress = (): void => {
-    setCompleted([]);
+    setCompleted(ALL_TASKS.filter((task) => task.seededDone).map((task) => task.id));
   };
 
   return (
@@ -137,7 +138,7 @@ const PulseStartJourney: React.FC<IPulseStartJourneyProps> = ({ title, subtitle,
       <div className={styles.contentLayout}>
         <main className={styles.journeyMain}>
           <div className={styles.sectionHeading}>
-            <div><h3>Your path through the first 90 days</h3><p>A shared plan for you and the people helping you settle in.</p></div>
+          <div><h3>Your path through the first 90 days</h3><p>A sample plan for the employee and the people helping them settle in.</p></div>
             <span className={styles.phaseCount}>3 milestones</span>
           </div>
           <div className={styles.timeline}>
@@ -146,11 +147,11 @@ const PulseStartJourney: React.FC<IPulseStartJourneyProps> = ({ title, subtitle,
               const phaseComplete = phaseDone === phase.tasks.length;
               const current = phase.id === 'first-weeks';
               return (
-                <section className={`${styles.phase} ${phaseComplete ? styles.phaseComplete : ''}`} key={phase.id} aria-labelledby={`phase-${phase.id}`}>
+                <section className={`${styles.phase} ${phaseComplete ? styles.phaseComplete : ''}`} key={phase.id} aria-labelledby={`${instanceId}-phase-${phase.id}`}>
                   <div className={styles.phaseRail} aria-hidden="true"><span className={styles.phaseDot}>{phaseComplete ? <CheckIcon /> : phaseIndex + 1}</span>{phaseIndex < PHASES.length - 1 && <span className={styles.phaseLine} />}</div>
                   <div className={styles.phaseContent}>
                     <div className={styles.phaseHeading}>
-                      <div><div className={styles.phaseTitleLine}><h4 id={`phase-${phase.id}`}>{phase.title}</h4>{current && <span className={styles.currentBadge}>You are here</span>}</div><p>{phase.description}</p></div>
+                      <div><div className={styles.phaseTitleLine}><h4 id={`${instanceId}-phase-${phase.id}`}>{phase.title}</h4>{current && <span className={styles.currentBadge}>You are here</span>}</div><p>{phase.description}</p></div>
                       <div className={styles.phaseMeta}><span>{phase.range}</span><strong>{phaseDone}/{phase.tasks.length}</strong></div>
                     </div>
                     <div className={styles.taskList}>
@@ -181,12 +182,12 @@ const PulseStartJourney: React.FC<IPulseStartJourneyProps> = ({ title, subtitle,
           <section className={styles.supportCard}>
             <h3>Your people</h3>
             <p>Starting somewhere new is easier when you know who to ask.</p>
-            <div className={styles.supportPerson}><span className={`${styles.personAvatar} ${styles.managerAvatar}`}>DC</span><span><strong>Devon Chen</strong><small>Manager · weekly 1:1</small></span><span className={styles.onlineDot} aria-label="Available" /></div>
-            <div className={styles.supportPerson}><span className={`${styles.personAvatar} ${styles.buddyAvatar}`}>AK</span><span><strong>Avery Kim</strong><small>Buddy · Experience Design</small></span><span className={styles.onlineDot} aria-label="Available" /></div>
+            <div className={styles.supportPerson}><span className={`${styles.personAvatar} ${styles.managerAvatar}`}>DC</span><span><strong>Devon Chen</strong><small>Manager · weekly 1:1</small></span></div>
+            <div className={styles.supportPerson}><span className={`${styles.personAvatar} ${styles.buddyAvatar}`}>AK</span><span><strong>Avery Kim</strong><small>Buddy · Experience Design</small></span></div>
             <p className={styles.supportNote}>Your manager owns goals and feedback. Your buddy helps with the everyday questions.</p>
           </section>
-          <div className={styles.localNote} role="note"><span className={styles.noteMark}>i</span><p>Fictional employee and sample checklist. Your changes are saved in this browser only{saved ? '.' : ' when browser storage is available.'}</p></div>
-          <button className={styles.resetButton} type="button" onClick={resetProgress}>Reset demo progress</button>
+          <div className={styles.localNote} role="note"><span className={styles.noteMark}>i</span><p>Fictional employee and sample checklist. Progress changes are stored in this browser only{saved ? '.' : ' when browser storage is available.'}</p></div>
+          <button className={styles.resetButton} type="button" onClick={resetProgress}>Restore sample progress</button>
         </aside>
       </div>
       <p className={styles.srOnly} aria-live="polite">{completeCount} of {ALL_TASKS.length} onboarding steps complete.</p>

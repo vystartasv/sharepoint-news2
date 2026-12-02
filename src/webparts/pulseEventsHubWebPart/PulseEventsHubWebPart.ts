@@ -32,7 +32,6 @@ export default class PulseEventsHubWebPart extends BaseClientSideWebPart<IPulseE
   protected onThemeChanged(theme: IReadonlyTheme | undefined): void {
     this._theme = theme;
     this._isDarkTheme = Boolean(theme?.isInverted);
-    this.render();
   }
 
   protected onDispose(): void {

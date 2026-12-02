@@ -124,7 +124,6 @@
 .supportPerson > span:nth-child(2) { display: grid; gap: 1px; }
 .supportPerson strong { font-size: 11px; font-weight: 650; }
 .supportPerson small { color: var(--ps-muted); font-size: 9.5px; }
-.onlineDot { width: 7px; height: 7px; margin-left: auto; border-radius: 50%; background: #4f9b78; }
 .supportNote { margin: 9px 0 0 !important; padding-top: 10px; border-top: 1px solid var(--ps-border); font-size: 10px !important; }
 .localNote { display: flex; align-items: flex-start; gap: 8px; padding: 10px 11px; border-radius: 9px; background: var(--ps-surface-alt); }
 .noteMark { display: grid; width: 16px; height: 16px; flex: 0 0 16px; place-items: center; border: 1px solid var(--ps-muted); border-radius: 50%; color: var(--ps-muted); font-size: 10px; font-family: Georgia, serif; font-weight: 700; }
@@ -165,4 +164,8 @@
   .phaseHeading { flex-direction: column; }
   .phaseMeta { display: flex; align-items: center; gap: 9px; }
   .doneLabel { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progressTrack > span, .taskCheck { transition: none; }
 }
