@@ -104,7 +104,7 @@
   background: var(--pn-surface);
   color: var(--pn-ink);
   font-size: 13px;
-  transition: border-color 160ms var(--pn-ease), width 200ms var(--pn-ease);
+  transition: border-color 160ms var(--pn-ease);
 
   &::placeholder {
     color: var(--pn-ink-muted);
@@ -1040,7 +1040,7 @@
   border-radius: var(--pn-radius-pill);
   background: var(--pn-border);
   cursor: pointer;
-  transition: width 180ms var(--pn-ease), background-color 180ms var(--pn-ease);
+  transition: background-color 180ms var(--pn-ease);
 }
 
 .carouselDotActive {

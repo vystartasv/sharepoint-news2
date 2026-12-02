@@ -299,6 +299,21 @@ const COVER_PALETTES: ReadonlyArray<{ bg: string; mid: string; accent: string; i
   { bg: '#182b30', mid: '#214d57', accent: '#52c4cc', ink: '#e2f6f8' }
 ];
 
+const DEPARTMENT_COVER_PALETTES: Record<string, ReadonlyArray<{ bg: string; mid: string; accent: string; ink: string }>> = {
+  'product design': [
+    { bg: '#202124', mid: '#3a3d40', accent: '#9bc9bd', ink: '#f2f4f3' },
+    { bg: '#282a2d', mid: '#45484b', accent: '#a9b9c0', ink: '#f2f4f3' }
+  ],
+  'cloud engineering': [
+    { bg: '#092b45', mid: '#12598b', accent: '#60b8ed', ink: '#edf7fd' },
+    { bg: '#122b43', mid: '#224f76', accent: '#8cccf2', ink: '#eff7fc' }
+  ],
+  'people operations': [
+    { bg: '#253b34', mid: '#46604e', accent: '#e3bb68', ink: '#f8f7ef' },
+    { bg: '#3b3040', mid: '#65504c', accent: '#e6b190', ink: '#fbf2ed' }
+  ]
+};
+
 function hashString(input: string): number {
   let hash: number = 0;
   for (let i: number = 0; i < input.length; i += 1) {
@@ -311,9 +326,12 @@ function hashString(input: string): number {
  * Generates a crisp, deterministic geometric editorial cover artwork as an inline SVG data URI
  * so articles without banner photos always render cleanly with zero external network dependencies.
  */
-export function getCategoryCoverSvgDataUri(category: string, seedTitle: string): string {
+export function getCategoryCoverSvgDataUri(category: string, seedTitle: string, siteTitle?: string): string {
   const seed: number = hashString(`${category}:${seedTitle}`);
-  const palette = COVER_PALETTES[seed % COVER_PALETTES.length];
+  const department: ReadonlyArray<{ bg: string; mid: string; accent: string; ink: string }> | undefined = siteTitle
+    ? DEPARTMENT_COVER_PALETTES[siteTitle.trim().toLowerCase()]
+    : undefined;
+  const palette = department ? department[seed % department.length] : COVER_PALETTES[seed % COVER_PALETTES.length];
   const circleX: number = 420 + (seed % 180);
   const circleY: number = 70 + (seed % 140);
   const barWidth: number = 140 + (seed % 120);

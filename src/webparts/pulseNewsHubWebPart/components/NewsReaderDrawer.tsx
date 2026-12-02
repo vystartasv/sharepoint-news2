@@ -85,7 +85,7 @@ export const NewsReaderDrawer: React.FC<INewsReaderDrawerProps> = ({
   const coverSrc: string =
     !imgFailed && article.coverImageUrl
       ? article.coverImageUrl
-      : getCategoryCoverSvgDataUri(article.category, article.title);
+      : getCategoryCoverSvgDataUri(article.category, article.title, article.siteTitle);
 
   const handleCopyLink = (): void => {
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {

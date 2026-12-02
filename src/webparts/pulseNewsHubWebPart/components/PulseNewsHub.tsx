@@ -354,8 +354,8 @@ export const PulseNewsHub: React.FC<IPulseNewsHubProps> = (props): React.ReactEl
           <div className={styles.titleRow}>
             <h2 className={styles.hubTitle}>{title || 'Newsroom Hub'}</h2>
             {isDemoOnly && (
-              <span className={styles.previewBadge} title="Showing sample preview articles">
-                Sample Preview Data
+              <span className={styles.previewBadge} title="Fictional sample stories; brand-inspired concept">
+                Concept content
               </span>
             )}
           </div>

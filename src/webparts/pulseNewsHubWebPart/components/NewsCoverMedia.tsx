@@ -24,8 +24,8 @@ export const NewsCoverMedia: React.FC<INewsCoverMediaProps> = ({
   const [imgFailed, setImgFailed] = React.useState<boolean>(false);
 
   const fallbackSrc: string = React.useMemo(
-    () => getCategoryCoverSvgDataUri(article.category, article.title),
-    [article.category, article.title]
+    () => getCategoryCoverSvgDataUri(article.category, article.title, article.siteTitle),
+    [article.category, article.title, article.siteTitle]
   );
 
   const src: string = !imgFailed && article.coverImageUrl ? article.coverImageUrl : fallbackSrc;

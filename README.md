@@ -36,7 +36,11 @@ Use **Set up editorial list** in the web part to create the `PulseNews Article` 
 
 ## Live concept demos and screenshot gallery
 
-These three independent demos pair a department newsroom with a brand-inspired SharePoint theme. Every person, story, and email address is fictional. The pages are concept work and are not affiliated with or endorsed by Apple, Microsoft, or Google.
+These three independent demos pair a department newsroom with a brand-inspired SharePoint theme. Every person, story, email address, and generated stock-style cover image is fictional. The pages are concept work and are not affiliated with or endorsed by Apple, Microsoft, or Google.
+
+Each newsroom contains ten fictional stories illustrated by four generated, stock-style photos selected to fit their subjects. The gallery links to all six views for each department, with space around the web part so the complete layout is visible.
+
+The [showcase quality bar](docs/showcase-quality.md) documents how the pages and screenshot gallery are reviewed for believable content, clear hierarchy, complete views, and trustworthy framing.
 
 <details open>
 <summary><strong>Apple-inspired · Product Design</strong> — six web-part views</summary>
