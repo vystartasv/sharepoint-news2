@@ -112,7 +112,8 @@
 .calendarDay i { position: absolute; top: 2px; right: 4px; color: var(--pe-accent); font-size: 9px; font-style: normal; }
 .calendarLegend { display: flex; align-items: center; gap: 7px; margin-top: 12px; color: var(--pe-muted); font-size: 10px; }
 .selectedDayPanel .eventCardCompact { border: 0; border-top: 1px solid var(--pe-border); border-radius: 0; background: transparent; box-shadow: none; }
-.eventCardCompact .eventCardBody { padding: 13px 0; }
+.eventCardCompact .eventCardBody { padding: 13px 15px; }
+.selectedDayPanel .eventCardCompact .eventCardBody { padding-left: 0; padding-right: 0; }
 .eventCardCompact .eventTitleButton { margin-top: 5px; }
 .dayEmpty, .emptyState { display: grid; justify-items: center; padding: 42px 18px; text-align: center; border: 1px dashed var(--pe-border); border-radius: 10px; color: var(--pe-muted); }
 .dayEmpty p { margin: 0; color: var(--pe-ink); font-weight: 650; }
