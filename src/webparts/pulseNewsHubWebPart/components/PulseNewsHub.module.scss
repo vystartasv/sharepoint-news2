@@ -1550,6 +1550,17 @@
   margin-bottom: 12px;
 }
 
+.setupWarningBanner {
+  padding: 9px 12px;
+  border: 1px solid rgba(199, 124, 20, 0.28);
+  border-radius: 8px;
+  background: rgba(199, 124, 20, 0.1);
+  color: #80520d;
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
 .setupActions {
   display: flex;
   flex-wrap: wrap;

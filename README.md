@@ -34,6 +34,69 @@ PulseNews can read native news posts from the site’s `Site Pages` library. In 
 
 Use **Set up editorial list** in the web part to create the `PulseNews Article` content type, its editorial columns, and the `PulseNews` list with a small set of sample items. This requires site owner permissions. You can change the list title in the web part properties. Bookmarks and read tracking are stored in the current browser’s local storage for that user and site.
 
+## Live concept demos and screenshot gallery
+
+These three independent demos pair a department newsroom with a brand-inspired SharePoint theme. Every person, story, and email address is fictional. The pages are concept work and are not affiliated with or endorsed by Apple, Microsoft, or Google.
+
+<details open>
+<summary><strong>Apple-inspired · Product Design</strong> — six web-part views</summary>
+
+<table>
+<tr>
+<td><strong>Front Page</strong><br><a href="docs/showcase/apple-product-design/front-page.png"><img src="docs/showcase/apple-product-design/front-page.png" width="480" alt="Product Design newsroom, Front Page view"></a></td>
+<td><strong>Bento</strong><br><a href="docs/showcase/apple-product-design/bento.png"><img src="docs/showcase/apple-product-design/bento.png" width="480" alt="Product Design newsroom, Bento view"></a></td>
+</tr>
+<tr>
+<td><strong>Cards</strong><br><a href="docs/showcase/apple-product-design/cards.png"><img src="docs/showcase/apple-product-design/cards.png" width="480" alt="Product Design newsroom, Cards view"></a></td>
+<td><strong>Wire</strong><br><a href="docs/showcase/apple-product-design/wire.png"><img src="docs/showcase/apple-product-design/wire.png" width="480" alt="Product Design newsroom, Wire view"></a></td>
+</tr>
+<tr>
+<td><strong>Deck</strong><br><a href="docs/showcase/apple-product-design/deck.png"><img src="docs/showcase/apple-product-design/deck.png" width="480" alt="Product Design newsroom, Deck view"></a></td>
+<td><strong>Timeline</strong><br><a href="docs/showcase/apple-product-design/timeline.png"><img src="docs/showcase/apple-product-design/timeline.png" width="480" alt="Product Design newsroom, Timeline view"></a></td>
+</tr>
+</table>
+</details>
+
+<details open>
+<summary><strong>Microsoft-inspired · Cloud Engineering</strong> — six web-part views</summary>
+
+<table>
+<tr>
+<td><strong>Front Page</strong><br><a href="docs/showcase/microsoft-cloud-engineering/front-page.png"><img src="docs/showcase/microsoft-cloud-engineering/front-page.png" width="480" alt="Cloud Engineering newsroom, Front Page view"></a></td>
+<td><strong>Bento</strong><br><a href="docs/showcase/microsoft-cloud-engineering/bento.png"><img src="docs/showcase/microsoft-cloud-engineering/bento.png" width="480" alt="Cloud Engineering newsroom, Bento view"></a></td>
+</tr>
+<tr>
+<td><strong>Cards</strong><br><a href="docs/showcase/microsoft-cloud-engineering/cards.png"><img src="docs/showcase/microsoft-cloud-engineering/cards.png" width="480" alt="Cloud Engineering newsroom, Cards view"></a></td>
+<td><strong>Wire</strong><br><a href="docs/showcase/microsoft-cloud-engineering/wire.png"><img src="docs/showcase/microsoft-cloud-engineering/wire.png" width="480" alt="Cloud Engineering newsroom, Wire view"></a></td>
+</tr>
+<tr>
+<td><strong>Deck</strong><br><a href="docs/showcase/microsoft-cloud-engineering/deck.png"><img src="docs/showcase/microsoft-cloud-engineering/deck.png" width="480" alt="Cloud Engineering newsroom, Deck view"></a></td>
+<td><strong>Timeline</strong><br><a href="docs/showcase/microsoft-cloud-engineering/timeline.png"><img src="docs/showcase/microsoft-cloud-engineering/timeline.png" width="480" alt="Cloud Engineering newsroom, Timeline view"></a></td>
+</tr>
+</table>
+</details>
+
+<details open>
+<summary><strong>Google-inspired · People Operations</strong> — six web-part views</summary>
+
+<table>
+<tr>
+<td><strong>Front Page</strong><br><a href="docs/showcase/google-people-operations/front-page.png"><img src="docs/showcase/google-people-operations/front-page.png" width="480" alt="People Operations newsroom, Front Page view"></a></td>
+<td><strong>Bento</strong><br><a href="docs/showcase/google-people-operations/bento.png"><img src="docs/showcase/google-people-operations/bento.png" width="480" alt="People Operations newsroom, Bento view"></a></td>
+</tr>
+<tr>
+<td><strong>Cards</strong><br><a href="docs/showcase/google-people-operations/cards.png"><img src="docs/showcase/google-people-operations/cards.png" width="480" alt="People Operations newsroom, Cards view"></a></td>
+<td><strong>Wire</strong><br><a href="docs/showcase/google-people-operations/wire.png"><img src="docs/showcase/google-people-operations/wire.png" width="480" alt="People Operations newsroom, Wire view"></a></td>
+</tr>
+<tr>
+<td><strong>Deck</strong><br><a href="docs/showcase/google-people-operations/deck.png"><img src="docs/showcase/google-people-operations/deck.png" width="480" alt="People Operations newsroom, Deck view"></a></td>
+<td><strong>Timeline</strong><br><a href="docs/showcase/google-people-operations/timeline.png"><img src="docs/showcase/google-people-operations/timeline.png" width="480" alt="People Operations newsroom, Timeline view"></a></td>
+</tr>
+</table>
+</details>
+
+GitHub releases are built automatically when a `v*` version tag is pushed. The workflow runs the production build and attaches the `.sppkg` package to the release.
+
 ## Develop
 
 ```bash

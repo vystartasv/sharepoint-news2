@@ -1,8 +1,8 @@
 import { SPHttpClient, SPHttpClientResponse } from '@microsoft/sp-http';
 import { IProvisionResult } from '../models/INewsTypes';
 
-const CONTENT_TYPE_ID: string = '0x01007E4A9D2C8B1F4A659B3E1C2D4F8A9B01';
 const CONTENT_TYPE_NAME: string = 'PulseNews Article';
+const ITEM_CONTENT_TYPE_ID: string = '0x01';
 const SITE_COLUMN_GROUP: string = 'PulseNews Editorial';
 
 interface IFieldDefinition {
@@ -173,7 +173,10 @@ async function ensureFieldOnEndpoint(
         parameters: {
           __metadata: { type: 'SP.XmlSchemaFieldCreationInformation' },
           SchemaXml: field.schemaXml,
-          Options: 8
+          // New list fields should join the list's available content types.
+          // Site columns use AddFieldInternalNameHint (8); list fields use
+          // AddToAllContentTypes (4).
+          Options: endpointBase.indexOf('/_api/web/lists/') >= 0 ? 4 : 8
         }
       })
     }
@@ -184,14 +187,24 @@ async function ensureFieldOnEndpoint(
 async function ensureContentType(
   spHttpClient: SPHttpClient,
   siteUrl: string
-): Promise<boolean> {
-  const getCtUrl: string = `${siteUrl}/_api/web/contenttypes('${CONTENT_TYPE_ID}')?$select=StringId,Name`;
-  const getCtRes: SPHttpClientResponse = await spHttpClient.get(getCtUrl, SPHttpClient.configurations.v1);
-  let createdOrExists: boolean = getCtRes.ok;
+): Promise<{ id: string; created: boolean }> {
+  const collectionUrl: string = `${siteUrl}/_api/web/contenttypes?$select=StringId,Name`;
+  const getCtRes: SPHttpClientResponse = await spHttpClient.get(collectionUrl, SPHttpClient.configurations.v1);
+  if (!getCtRes.ok) {
+    throw new Error(`Failed to check for the "${CONTENT_TYPE_NAME}" content type (${getCtRes.status}).`);
+  }
+  const getCtJson = await getCtRes.json() as {
+    d?: { results?: Array<{ StringId: string; Name: string }> };
+    value?: Array<{ StringId: string; Name: string }>;
+  };
+  const availableTypes = getCtJson.d?.results || getCtJson.value || [];
+  const existing = availableTypes.find((contentType) => contentType.Name === CONTENT_TYPE_NAME);
+  if (existing) {
+    return { id: existing.StringId, created: false };
+  }
 
-  if (!createdOrExists) {
-    const createCtRes: SPHttpClientResponse = await spHttpClient.post(
-      `${siteUrl}/_api/web/contenttypes`,
+  const createCtRes: SPHttpClientResponse = await spHttpClient.post(
+      `${siteUrl}/_api/web/contenttypes/Create`,
       SPHttpClient.configurations.v1,
       {
         headers: {
@@ -200,55 +213,36 @@ async function ensureContentType(
           'odata-version': ''
         },
         body: JSON.stringify({
-          __metadata: { type: 'SP.ContentType' },
-          Id: {
-            __metadata: { type: 'SP.ContentTypeId' },
-            StringValue: CONTENT_TYPE_ID
-          },
-          Name: CONTENT_TYPE_NAME,
-          Description: 'Structured editorial news item for PulseNews Hub and Breaking Ticker',
-          Group: SITE_COLUMN_GROUP
+          parameters: {
+            '@odata.type': '#SP.ContentTypeEntityData',
+            ParentContentTypeId: ITEM_CONTENT_TYPE_ID,
+            Name: CONTENT_TYPE_NAME,
+            Description: 'Structured editorial news item for PulseNews Hub and Breaking Ticker',
+            Group: SITE_COLUMN_GROUP
+          }
         })
       }
     );
-    createdOrExists = createCtRes.ok;
+  if (!createCtRes.ok) {
+    throw new Error(`Failed to create the "${CONTENT_TYPE_NAME}" content type (${createCtRes.status}).`);
   }
 
-  if (!createdOrExists) {
-    return false;
+  // Verify by name and use SharePoint's generated child ID. This avoids a
+  // false positive from GetById returning an OData error with HTTP 200.
+  const verifyRes: SPHttpClientResponse = await spHttpClient.get(collectionUrl, SPHttpClient.configurations.v1);
+  if (!verifyRes.ok) {
+    throw new Error(`Failed to verify the "${CONTENT_TYPE_NAME}" content type (${verifyRes.status}).`);
   }
-
-  // Link each site column to the content type
-  for (const field of EDITORIAL_FIELDS) {
-    const fieldRes: SPHttpClientResponse = await spHttpClient.get(
-      `${siteUrl}/_api/web/fields/GetByInternalNameOrTitle('${escapeOData(field.internalName)}')?$select=Id`,
-      SPHttpClient.configurations.v1
-    );
-    if (!fieldRes.ok) {
-      continue;
-    }
-    const fieldJson = (await fieldRes.json()) as { Id?: string };
-    if (!fieldJson.Id) {
-      continue;
-    }
-    await spHttpClient.post(
-      `${siteUrl}/_api/web/contenttypes('${CONTENT_TYPE_ID}')/fieldlinks`,
-      SPHttpClient.configurations.v1,
-      {
-        headers: {
-          Accept: 'application/json;odata=verbose',
-          'Content-Type': 'application/json;odata=verbose',
-          'odata-version': ''
-        },
-        body: JSON.stringify({
-          __metadata: { type: 'SP.FieldLink' },
-          FieldInternalName: field.internalName
-        })
-      }
-    ).catch(() => undefined);
+  const verifyJson = await verifyRes.json() as {
+    d?: { results?: Array<{ StringId: string; Name: string }> };
+    value?: Array<{ StringId: string; Name: string }>;
+  };
+  const created = (verifyJson.d?.results || verifyJson.value || [])
+    .find((contentType) => contentType.Name === CONTENT_TYPE_NAME);
+  if (!created?.StringId) {
+    throw new Error(`SharePoint did not return the created "${CONTENT_TYPE_NAME}" content type.`);
   }
-
-  return true;
+  return { id: created.StringId, created: true };
 }
 
 export async function provisionEditorialBackend(
@@ -263,11 +257,13 @@ export async function provisionEditorialBackend(
 
   // 1. Ensure site columns exist
   for (const field of EDITORIAL_FIELDS) {
-    await ensureFieldOnEndpoint(spHttpClient, `${siteUrl}/_api/web`, field);
+    if (!await ensureFieldOnEndpoint(spHttpClient, `${siteUrl}/_api/web`, field)) {
+      throw new Error(`Failed to create or verify site column "${field.internalName}".`);
+    }
   }
 
   // 2. Ensure PulseNews Article content type exists
-  const contentTypeCreated: boolean = await ensureContentType(spHttpClient, siteUrl);
+  const ensuredContentType = await ensureContentType(spHttpClient, siteUrl);
 
   // 3. Ensure list exists
   const listCheckRes: SPHttpClientResponse = await spHttpClient.get(
@@ -300,28 +296,87 @@ export async function provisionEditorialBackend(
   }
 
   const listEndpoint: string = `${siteUrl}/_api/web/lists/GetByTitle('${safeListTitle}')`;
+  const warnings: string[] = [];
 
-  // 4. Attach Content Type to List if available
-  if (contentTypeCreated) {
-    await spHttpClient.post(
-      `${listEndpoint}/contenttypes/addavailablecontenttype`,
+  // 4. Attach the site content type to the list when it is not present yet.
+  const contentTypesUrl: string = `${listEndpoint}/contenttypes?$select=StringId,Name`;
+  const listContentTypesRes: SPHttpClientResponse = await spHttpClient.get(contentTypesUrl, SPHttpClient.configurations.v1);
+  if (!listContentTypesRes.ok) {
+    throw new Error(`Failed to read content types for "${cleanListTitle}" (${listContentTypesRes.status}).`);
+  }
+  const listContentTypesJson = await listContentTypesRes.json() as {
+    d?: { results?: Array<{ StringId: string; Name: string }> };
+    value?: Array<{ StringId: string; Name: string }>;
+  };
+  const listContentTypes = listContentTypesJson.d?.results || listContentTypesJson.value || [];
+  if (!listContentTypes.some((contentType) => contentType.Name === CONTENT_TYPE_NAME)) {
+    const addContentTypeRes: SPHttpClientResponse = await spHttpClient.post(
+      `${listEndpoint}/contenttypes/addavailablecontenttype('${ensuredContentType.id}')`,
       SPHttpClient.configurations.v1,
-      {
-        headers: {
-          Accept: 'application/json;odata=verbose',
-          'Content-Type': 'application/json;odata=verbose',
-          'odata-version': ''
-        },
-        body: JSON.stringify({
-          contentTypeId: CONTENT_TYPE_ID
-        })
-      }
-    ).catch(() => undefined);
+      { headers: { Accept: 'application/json;odata=verbose', 'odata-version': '' } }
+    );
+    if (!addContentTypeRes.ok) {
+      throw new Error(`Failed to attach "${CONTENT_TYPE_NAME}" to the list (${addContentTypeRes.status}).`);
+    }
   }
 
   // 5. Ensure all fields exist directly on the list as a safeguard
   for (const field of EDITORIAL_FIELDS) {
-    await ensureFieldOnEndpoint(spHttpClient, listEndpoint, field);
+    if (!await ensureFieldOnEndpoint(spHttpClient, listEndpoint, field)) {
+      throw new Error(`Failed to create or verify list column "${field.internalName}".`);
+    }
+  }
+
+  const verifiedListTypesRes: SPHttpClientResponse = await spHttpClient.get(contentTypesUrl, SPHttpClient.configurations.v1);
+  if (!verifiedListTypesRes.ok) {
+    throw new Error(`Failed to verify content types for "${cleanListTitle}" (${verifiedListTypesRes.status}).`);
+  }
+  const verifiedListTypesJson = await verifiedListTypesRes.json() as {
+    d?: { results?: Array<{ StringId: string; Name: string }> };
+    value?: Array<{ StringId: string; Name: string }>;
+  };
+  const verifiedListType = (verifiedListTypesJson.d?.results || verifiedListTypesJson.value || [])
+    .find((contentType) => contentType.Name === CONTENT_TYPE_NAME);
+  if (!verifiedListType) {
+    throw new Error(`SharePoint did not attach "${CONTENT_TYPE_NAME}" to the list.`);
+  }
+  {
+    const listContentTypeUrl: string = `${listEndpoint}/contenttypes('${verifiedListType.StringId}')`;
+
+    const fieldLinksRes: SPHttpClientResponse = await spHttpClient.get(
+      `${listContentTypeUrl}/fieldlinks?$select=Name`, SPHttpClient.configurations.v1
+    );
+    if (!fieldLinksRes.ok) {
+      throw new Error(`Failed to read field links for "${CONTENT_TYPE_NAME}" (${fieldLinksRes.status}).`);
+    }
+    const fieldLinksJson = (await fieldLinksRes.json()) as { d?: { results?: Array<{ Name: string }> }; value?: Array<{ Name: string }> };
+    const existingFieldNames: string[] = (fieldLinksJson.d?.results || fieldLinksJson.value || []).map((link) => link.Name);
+    for (const field of EDITORIAL_FIELDS) {
+      if (existingFieldNames.indexOf(field.internalName) >= 0) {
+        continue;
+      }
+      const fieldLinkRes: SPHttpClientResponse = await spHttpClient.post(
+        `${listContentTypeUrl}/fieldlinks`,
+        SPHttpClient.configurations.v1,
+        {
+          headers: {
+            Accept: 'application/json;odata=verbose',
+            'Content-Type': 'application/json;odata=verbose',
+            'odata-version': ''
+          },
+          body: JSON.stringify({
+            __metadata: { type: 'SP.FieldLink' },
+            FieldInternalName: field.internalName
+          })
+        }
+      );
+      if (!fieldLinkRes.ok && fieldLinkRes.status !== 409) {
+        // SharePoint Online currently returns an error from this REST operation
+        // for some existing list fields. Keep the list column and attached
+        // content type, but report the incomplete field link explicitly.
+        warnings.push(`SharePoint did not add "${field.displayName}" to the ${CONTENT_TYPE_NAME} content type. The column remains on the list.`);
+      }
+    }
   }
 
   // 6. Add key columns to default view
@@ -366,11 +421,12 @@ export async function provisionEditorialBackend(
 
   return {
     listCreated,
-    contentTypeCreated,
+    contentTypeCreated: ensuredContentType.created,
     seededCount,
     listUrl,
+    warnings,
     message: listCreated
-      ? `Created "${cleanListTitle}" list${contentTypeCreated ? ` with "${CONTENT_TYPE_NAME}" content type` : ''} and seeded ${seededCount} sample articles.`
-      : `Verified "${cleanListTitle}" list schema${seededCount > 0 ? ` and seeded ${seededCount} sample articles` : ''}.`
+      ? `Created "${cleanListTitle}" list with "${CONTENT_TYPE_NAME}" content type and seeded ${seededCount} sample articles.`
+      : `Verified "${cleanListTitle}" list and attached "${CONTENT_TYPE_NAME}" content type${seededCount > 0 ? `; seeded ${seededCount} sample articles` : ''}.`
   };
 }

@@ -65,10 +65,17 @@ export const EditorialSetupPanel: React.FC<IEditorialSetupPanelProps> = ({
       </div>
 
       {provisionResult && (
-        <div className={styles.setupSuccessBanner} role="status">
-          <CheckIcon size={15} />
-          <span>{provisionResult.message}</span>
-        </div>
+        <>
+          <div className={styles.setupSuccessBanner} role="status">
+            <CheckIcon size={15} />
+            <span>{provisionResult.message}</span>
+          </div>
+          {provisionResult.warnings.length > 0 && (
+            <div className={styles.setupWarningBanner} role="status">
+              <span>{provisionResult.warnings.join(' ')}</span>
+            </div>
+          )}
+        </>
       )}
 
       {provisionError && (

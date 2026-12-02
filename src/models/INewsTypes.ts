@@ -21,7 +21,10 @@ export type NewsAccentPreset =
   | 'slate'
   | 'ocean'
   | 'forest'
-  | 'terracotta';
+  | 'terracotta'
+  | 'microsoft'
+  | 'apple'
+  | 'google';
 
 export type NewsSortOrder = 'smart' | 'newest' | 'oldest' | 'title';
 
@@ -65,6 +68,7 @@ export interface IProvisionResult {
   seededCount: number;
   listUrl: string;
   message: string;
+  warnings: string[];
 }
 
 export interface INewsCategoryCount {

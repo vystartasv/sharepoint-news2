@@ -37,7 +37,10 @@ const ACCENT_MAP: Record<Exclude<NewsAccentPreset, 'theme'>, { accent: string; s
   slate: { accent: '#2f4858', soft: 'rgba(47, 72, 88, 0.12)' },
   ocean: { accent: '#0b6bcb', soft: 'rgba(11, 107, 203, 0.12)' },
   forest: { accent: '#1d6f42', soft: 'rgba(29, 111, 66, 0.12)' },
-  terracotta: { accent: '#b84a27', soft: 'rgba(184, 74, 39, 0.12)' }
+  terracotta: { accent: '#b84a27', soft: 'rgba(184, 74, 39, 0.12)' },
+  microsoft: { accent: '#0078d4', soft: 'rgba(0, 120, 212, 0.12)' },
+  apple: { accent: '#1d1d1f', soft: 'rgba(29, 29, 31, 0.1)' },
+  google: { accent: '#4285f4', soft: 'rgba(66, 133, 244, 0.12)' }
 };
 
 function readStoredSet(key: string): Set<string> {

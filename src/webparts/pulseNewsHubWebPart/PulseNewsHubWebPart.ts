@@ -237,7 +237,10 @@ export default class PulseNewsHubWebPart extends BaseClientSideWebPart<IPulseNew
                     { key: 'slate', text: 'Editorial Slate' },
                     { key: 'ocean', text: 'Ocean Blue' },
                     { key: 'forest', text: 'Forest Green' },
-                    { key: 'terracotta', text: 'Warm Terracotta' }
+                    { key: 'terracotta', text: 'Warm Terracotta' },
+                    { key: 'microsoft', text: 'Microsoft-inspired' },
+                    { key: 'apple', text: 'Apple-inspired' },
+                    { key: 'google', text: 'Google-inspired' }
                   ]
                 }),
                 PropertyPaneToggle('showSearch', {
