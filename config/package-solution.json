@@ -3,7 +3,7 @@
   "solution": {
     "name": "pulse-news-spfx-client-side-solution",
     "id": "10c72e2d-b9fe-42c6-a9b5-049a9464bbc1",
-    "version": "1.2.7.0",
+    "version": "1.2.8.0",
     "includeClientSideAssets": true,
     "skipFeatureDeployment": false,
     "developer": {

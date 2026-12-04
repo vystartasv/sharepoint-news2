@@ -130,7 +130,7 @@ Both are concept demos, not connected to an event service or HR system. The imag
 </table>
 </details>
 
-GitHub releases are built automatically when a `v*` version tag is pushed. The workflow runs the production build and attaches the `.sppkg` package to the release.
+Download the production `.sppkg` from [GitHub Releases](https://github.com/vystartasv/sharepoint-news2/releases/latest). Releases are created when a `v*` tag is pushed; maintainers can also run the **Release** workflow for an existing tag. To build the release package locally, run `npm ci` followed by `npm run release`.
 
 ## Develop
 
